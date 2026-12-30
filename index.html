@@ -114,6 +114,32 @@
     width:min(100%, calc((100dvh - 250px) * 16 / 9)); max-width:1240px; margin:0 auto;
     border:1px solid rgba(226,194,117,.18); box-shadow:0 24px 60px rgba(0,0,0,.5); touch-action:pan-y;
   }
+  /* 컬러교재(세로 A4)용 세로 비율 */
+  .stage.portrait{
+    aspect-ratio:210 / 297;
+    width:min(100%, calc((100dvh - 250px) * 210 / 297)); max-width:860px;
+  }
+  .app.zoom-on .main{align-items:flex-start;}
+  .app.zoom-on .stage{width:min(100%, 1240px); max-width:1240px;}
+  .app.zoom-on .stage.portrait{width:min(100%, 860px); max-width:860px;}
+  .zoom-btn{
+    margin-left:6px; border:1px solid var(--line-2); background:rgba(255,255,255,.05); color:var(--gold-soft);
+    border-radius:999px; padding:3px 10px; font-size:11px; font-weight:700; cursor:pointer; vertical-align:middle;
+  }
+  .zoom-btn:hover{border-color:var(--line); background:rgba(255,255,255,.1);}
+  /* 자료 전환기 (강의 PPT ↔ 컬러교재) */
+  .deck-switch{
+    display:flex; align-items:center; gap:4px; flex:none; padding:3px; border-radius:999px;
+    background:rgba(255,255,255,.05); border:1px solid var(--line-2);
+  }
+  .deck-tab{
+    border:0; background:transparent; color:#b9c8db; font-size:12.5px; font-weight:700; line-height:1.2;
+    padding:7px 13px; border-radius:999px; white-space:nowrap; transition:background .15s, color .15s;
+  }
+  .deck-tab:hover{color:var(--ink); background:rgba(255,255,255,.07);}
+  .deck-tab.on{background:linear-gradient(180deg,#ecd28c 0%, #d3ae5a 100%); color:#0a1c33; box-shadow:0 2px 10px rgba(210,170,80,.25);}
+  .gate-decks{margin:-8px 0 18px; font-size:12.5px; color:var(--muted); line-height:1.6;}
+  .gate-decks b{color:var(--gold-soft); font-weight:700;}
   .stage img{
     position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block;
     -webkit-user-drag:none; user-drag:none; pointer-events:none; background:#020a14;
@@ -199,6 +225,11 @@
   .sheet-actions{display:flex; gap:8px;}
   .sheet-actions .btn{flex:1; padding:13px 10px;}
 
+  @media (max-width:980px){
+    .topbar{flex-wrap:wrap;}
+    .deck-switch{order:3; width:100%; justify-content:stretch;}
+    .deck-tab{flex:1; text-align:center; padding:8px 6px; font-size:12px;}
+  }
   @media (max-width:560px){
     .brand-text{display:none;}
     .pill{font-size:11.5px; padding:5px 9px; max-width:52vw;}
@@ -226,8 +257,9 @@
   <div class="gate-card">
     <div class="gate-mark">KSYC</div>
     <div class="kicker">KOREA SAILING YACHT CLUB</div>
-    <h1>세일링 PPT 오류 검증</h1>
+    <h1>세일링 교재 오류 검증</h1>
     <p class="lead">개인 전용 검수 뷰어입니다.<br>이메일로 받으신 <b>초대코드</b>를 입력해 주세요.</p>
+    <p class="gate-decks"><b>강의 PPT v12.4</b>(137장) · <b>컬러교재 v8.1</b>(96쪽)<br>한 뷰어에서 전환해 검수할 수 있습니다.</p>
     <form id="gateForm" autocomplete="off">
       <input id="codeInput" class="code-input" type="text" maxlength="9" placeholder="KSYC-XXXX"
              aria-label="초대코드" spellcheck="false" autocapitalize="characters" autocomplete="off">
@@ -248,6 +280,7 @@
         <span id="deckSub">KSYC 오류 검증용 뷰어 · 검수 전용</span>
       </div>
     </div>
+    <nav id="deckSwitch" class="deck-switch" aria-label="검수 자료 선택"></nav>
     <div class="who">
       <span id="demoBadge" class="pill pill-demo hidden">데모 모드</span>
       <span class="pill" id="userChip"><span id="userName"></span><span class="dot">·</span><span id="userCode"></span></span>
@@ -261,18 +294,18 @@
         <img id="slideImg" alt="슬라이드" draggable="false">
         <div id="placeholder" class="placeholder hidden"></div>
         <div id="loading" class="loading hidden"><span class="spinner"></span></div>
-        <div class="stage-chip" id="counterChip"><b id="counterNow">1</b> / <span id="counterTotal">1</span></div>
+        <div class="stage-chip" id="counterChip"><b id="counterNow">1</b> / <span id="counterTotal">1</span><span id="counterUnit"></span></div>
         <div class="stage-chip chip-reported hidden" id="reportedBadge">제보됨 ✓</div>
       </div>
-      <div class="hint">키보드 ← → 이동 · 모바일은 좌우로 밀어 넘기기 · 화면 저장은 허용되지 않습니다</div>
+      <div class="hint">키보드 ← → 이동 · 모바일은 좌우로 밀어 넘기기 · 화면 저장은 허용되지 않습니다 <button id="btnZoom" class="zoom-btn" type="button">확대 보기</button></div>
     </div>
   </main>
 
   <footer class="controls">
     <div class="nav-row">
       <button id="btnPrev" class="btn" type="button" aria-label="이전 슬라이드">◀ 이전</button>
-      <label class="jump" for="pageInput">슬라이드
-        <input id="pageInput" type="number" min="1" step="1" inputmode="numeric" aria-label="슬라이드 번호">
+      <label class="jump" for="pageInput"><span id="jumpLabel">슬라이드</span>
+        <input id="pageInput" type="number" min="1" step="1" inputmode="numeric" aria-label="페이지 번호">
         <span>/ <span id="pageTotal">1</span></span>
       </label>
       <button id="btnNext" class="btn" type="button" aria-label="다음 슬라이드">다음 ▶</button>
@@ -285,7 +318,7 @@
 <div id="sheetBackdrop" class="backdrop hidden"></div>
 <section id="reportSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="rsTitle">
   <div class="sheet-head">
-    <h2 id="rsTitle">슬라이드 <span id="rsSlideNo">1</span> 오류 제보</h2>
+    <h2 id="rsTitle"><span id="rsTitleLead">슬라이드</span> <span id="rsSlideNo">1</span><span id="rsTitleTail"></span> 오류 제보</h2>
     <button id="rsClose" class="icon-btn" type="button" aria-label="닫기">✕</button>
   </div>
   <div class="sheet-body">
@@ -328,6 +361,27 @@
   var LIVE = /^https:\/\/script\.google\.com\/macros\/s\/[^\/]+\/exec/i.test(API);
   var SLIDE_COUNT = Math.max(1, parseInt(cfg.SLIDE_COUNT, 10) || 1);
   var PATTERN = String(cfg.SLIDE_URL_PATTERN || 'slides/slide-{n:3}.webp');
+  // 검수 자료(강의 PPT · 컬러교재) 목록 — config.js의 DECKS, 없으면 기존 단일 자료로 동작
+  var DECKS = (function () {
+    var list = (cfg.DECKS && cfg.DECKS.length) ? cfg.DECKS : [{
+      id: 'ppt', tab: '검수 자료', title: cfg.TITLE, version: cfg.VERSION, count: SLIDE_COUNT, pattern: PATTERN,
+      unit: '장', pageWord: '슬라이드', reportLead: '슬라이드', reportTail: '', reportPrefix: '', subtitle: cfg.SUBTITLE
+    }];
+    return list.map(function (d, i) {
+      return {
+        id: String(d.id || ('deck' + i)), tab: String(d.tab || d.id || '자료'),
+        title: String(d.title || cfg.TITLE || ''), version: String(d.version || ''),
+        count: Math.max(1, parseInt(d.count, 10) || 1), pattern: String(d.pattern || PATTERN),
+        portrait: !!d.portrait, unit: String(d.unit || '장'), pageWord: String(d.pageWord || '슬라이드'),
+        reportLead: String(d.reportLead || '슬라이드'), reportTail: String(d.reportTail || ''),
+        reportPrefix: String(d.reportPrefix || ''), subtitle: String(d.subtitle || cfg.SUBTITLE || 'KSYC 오류 검증용 뷰어')
+      };
+    });
+  })();
+  function deckById(id) {
+    for (var i = 0; i < DECKS.length; i++) if (DECKS[i].id === id) return DECKS[i];
+    return DECKS[0];
+  }
 
   function $(id) { return document.getElementById(id); }
   var gate = $('gate'), gateForm = $('gateForm'), gateBtn = $('gateBtn'), gateError = $('gateError'), codeInput = $('codeInput');
@@ -335,28 +389,32 @@
   var demoBadge = $('demoBadge'), statusDot = $('statusDot');
   var stage = $('stage'), slideImg = $('slideImg'), placeholder = $('placeholder'), loading = $('loading');
   var counterNow = $('counterNow'), counterTotal = $('counterTotal'), pageInput = $('pageInput'), pageTotal = $('pageTotal');
+  var counterUnit = $('counterUnit'), jumpLabel = $('jumpLabel'), deckSwitch = $('deckSwitch'), btnZoom = $('btnZoom');
   var reportedBadge = $('reportedBadge');
   var btnPrev = $('btnPrev'), btnNext = $('btnNext'), btnReport = $('btnReport');
   var wm = $('wm'), toastEl = $('toast');
-  var backdrop = $('sheetBackdrop'), reportSheet = $('reportSheet'), rsSlideNo = $('rsSlideNo'), rsTypes = $('rsTypes');
+  var backdrop = $('sheetBackdrop'), reportSheet = $('reportSheet'), rsSlideNo = $('rsSlideNo'), rsTitleLead = $('rsTitleLead'), rsTitleTail = $('rsTitleTail'), rsTypes = $('rsTypes');
   var rsText = $('rsText'), rsError = $('rsError'), rsSubmit = $('rsSubmit'), rsCancel = $('rsCancel'), rsClose = $('rsClose');
 
   // ---------- 상태 ----------
   var state = {
     session: false, code: '', name: '', expiresAt: '',
-    slide: 1, slideCount: SLIDE_COUNT,
-    reported: {}, selectedType: '', lastType: '',
-    logTimer: null, logEvent: '이동', completeTimer: null, completionSent: false
+    deckId: DECKS[0].id, deck: DECKS[0],
+    slide: 1, slideCount: DECKS[0].count,
+    reported: {}, completed: {}, selectedType: '', lastType: '',
+    logTimer: null, logEvent: '이동', completeTimer: null, zoomed: false
   };
 
   // ---------- 유틸 ----------
   function pad0(n, w) { var s = String(n); while (s.length < w) s = '0' + s; return s; }
 
   function slideSrc(n) {
-    return PATTERN.replace(/\{n(?::(\d+))?\}/g, function (_, pad) {
+    return state.deck.pattern.replace(/\{n(?::(\d+))?\}/g, function (_, pad) {
       return pad ? pad0(n, parseInt(pad, 10)) : String(n);
     });
   }
+
+  function stateKey() { return state.deckId + ':' + state.slide; }
 
   function escapeXml(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -409,7 +467,13 @@
 
   // ---------- 열람 로그 ----------
   function sendLog(event) {
-    return postJSON({ action: 'log', code: state.code, slide: state.slide, event: event || '이동', ts: new Date().toISOString() })
+    var payload = { action: 'log', code: state.code, slide: state.slide, event: event || '이동', ts: new Date().toISOString() };
+    // 교재 쪽은 자료·쪽 라벨을 함께 보낸다(서버 Code.gs는 모르는 필드는 무시하므로 기존 동작에 영향 없음)
+    if (state.deckId !== DECKS[0].id) {
+      payload.material = state.deckId;
+      payload.label = (state.deck.reportPrefix ? state.deck.reportPrefix + ' ' : '') + state.slide + state.deck.reportTail;
+    }
+    return postJSON(payload)
       .then(function () { setOnline(LIVE ? 'ok' : 'demo'); })
       .catch(function () { setOnline('fail'); });
   }
@@ -433,25 +497,31 @@
   }
 
   function armCompletion() {
-    if (state.completionSent || !state.session) return;
+    if (state.completed[state.deckId] || !state.session) return;
     if (state.completeTimer) clearTimeout(state.completeTimer);
     state.completeTimer = setTimeout(function () {
       state.completeTimer = null;
-      if (state.slide !== state.slideCount || state.completionSent) return;
-      state.completionSent = true;
+      if (state.slide !== state.slideCount || state.completed[state.deckId]) return;
+      state.completed[state.deckId] = true;
       if (state.logTimer) { clearTimeout(state.logTimer); state.logTimer = null; }
       sendLog('완료');
     }, 3000);
   }
 
   // ---------- 슬라이드 표시 ----------
+  function pageTitle(n) {
+    return state.deck.pageWord === '쪽'
+      ? (state.deck.title || '컬러교재') + ' · ' + n + ' / ' + state.slideCount + '쪽'
+      : '슬라이드 ' + n + ' / ' + state.slideCount;
+  }
+
   function showPlaceholder(n) {
     placeholder.innerHTML =
       '<div class="ph-inner">' +
         '<div class="ph-kicker">KOREA SAILING YACHT CLUB · REVIEW VIEWER</div>' +
         '<div class="ph-num">' + pad0(n, 2) + '</div>' +
         '<div class="ph-bar"></div>' +
-        '<div class="ph-title">슬라이드 ' + n + ' / ' + state.slideCount + '</div>' +
+        '<div class="ph-title">' + pageTitle(n) + '</div>' +
         '<p class="ph-desc">' + (LIVE
           ? '이미지를 불러오지 못했습니다. 잠시 후 새로고침하거나 운영자에게 알려 주세요.'
           : '데모 슬라이드입니다. 최종 슬라이드 이미지(WebP)를 연결하면 이 자리에 해당 슬라이드가 표시됩니다.') +
@@ -461,7 +531,7 @@
   }
 
   function updateReportedBadge() {
-    if (state.reported[state.slide]) reportedBadge.classList.remove('hidden');
+    if (state.reported[stateKey()]) reportedBadge.classList.remove('hidden');
     else reportedBadge.classList.add('hidden');
   }
 
@@ -505,9 +575,67 @@
     if (n === state.slideCount) armCompletion();
   }
 
+  // ---------- 자료 전환 (강의 PPT ↔ 컬러교재) ----------
+  function buildDeckSwitch() {
+    deckSwitch.innerHTML = '';
+    DECKS.forEach(function (d) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'deck-tab';
+      b.setAttribute('data-deck', d.id);
+      b.textContent = d.tab;
+      b.addEventListener('click', function () { setDeck(d.id); });
+      deckSwitch.appendChild(b);
+    });
+    if (DECKS.length < 2) deckSwitch.classList.add('hidden');
+  }
+
+  function applyDeck(deck) {
+    state.deck = deck;
+    state.deckId = deck.id;
+    state.slideCount = deck.count;
+    deckTitle.textContent = deck.title || cfg.TITLE || '';
+    deckSub.textContent = deck.subtitle + (state.expiresAt ? ' · ' + state.expiresAt + '까지' : '');
+    counterTotal.textContent = deck.count;
+    pageTotal.textContent = deck.count;
+    pageInput.max = deck.count;
+    counterUnit.textContent = deck.pageWord === '쪽' ? '쪽' : '';
+    jumpLabel.textContent = deck.pageWord;
+    btnReport.textContent = deck.pageWord === '쪽' ? '⚠ 이 쪽 오류 제보' : '⚠ 이 슬라이드 오류 제보';
+    stage.classList.toggle('portrait', !!deck.portrait);
+    var tabs = deckSwitch.querySelectorAll('.deck-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.toggle('on', tabs[i].getAttribute('data-deck') === deck.id);
+      tabs[i].setAttribute('aria-pressed', tabs[i].getAttribute('data-deck') === deck.id ? 'true' : 'false');
+    }
+  }
+
+  function updateDeckUrl() {
+    if (!state.code) return;
+    try {
+      var q = '?code=' + encodeURIComponent(state.code);
+      if (state.deckId !== DECKS[0].id) q += '&deck=' + encodeURIComponent(state.deckId);
+      history.replaceState(null, '', location.pathname + q);
+    } catch (e) {}
+  }
+
+  function setDeck(id) {
+    var deck = deckById(id);
+    if (!deck || deck.id === state.deckId) return;
+    flushLogNow();
+    if (state.completeTimer) { clearTimeout(state.completeTimer); state.completeTimer = null; }
+    applyDeck(deck);
+    buildWatermark();
+    state.slide = 0;
+    renderSlideAt(1, '이동');
+    scheduleLog('이동');
+    updateDeckUrl();
+  }
+
   // ---------- 워터마크 ----------
   function buildWatermark() {
-    var text = '검수용 · ' + state.name + ' · ' + state.code;
+    var mat = state.deck && state.deck.version ? (state.deck.portrait ? ' · 교재 ' + state.deck.version : '') : '';
+    var text = '검수용 · ' + state.name + ' · ' + state.code + mat;
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="560" height="300">' +
       '<text x="280" y="150" text-anchor="middle" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif" ' +
       'font-size="19" font-weight="700" fill="#e2c275" fill-opacity="0.9" ' +
@@ -554,33 +682,27 @@
     state.session = LIVE;
     state.code = String(res.code || code).toUpperCase();
     state.name = String(res.name || '검수자');
-    state.slideCount = Math.max(1, parseInt(res.slideCount, 10) || SLIDE_COUNT);
     state.expiresAt = res.expiresAt || '';
     state.slide = 1;
     state.reported = {};
-    state.completionSent = false;
-    state.completed = false;
+    state.completed = {};
 
     try { localStorage.setItem('ksyc_last_code', state.code); } catch (e) {}
-    try { history.replaceState(null, '', location.pathname + '?code=' + encodeURIComponent(state.code)); } catch (e2) {}
 
     userName.textContent = state.name;
     userCode.textContent = state.code;
     demoBadge.classList.toggle('hidden', LIVE);
     setOnline(LIVE ? 'ok' : 'demo');
 
-    if (cfg.TITLE) deckTitle.textContent = cfg.TITLE;
-    deckSub.textContent = (cfg.SUBTITLE || 'KSYC 오류 검증용 뷰어') + (state.expiresAt ? ' · ' + state.expiresAt + '까지' : '');
-
-    counterTotal.textContent = state.slideCount;
-    pageTotal.textContent = state.slideCount;
-    pageInput.max = state.slideCount;
+    var params = new URLSearchParams(location.search);
+    applyDeck(deckById(params.get('deck')));
+    updateDeckUrl();
 
     gate.classList.add('hidden');
     app.classList.remove('hidden');
     buildWatermark();
 
-    var qSlide = parseInt(new URLSearchParams(location.search).get('slide'), 10);
+    var qSlide = parseInt(params.get('slide'), 10);
     var startSlide = (qSlide >= 1 && qSlide <= state.slideCount) ? qSlide : 1;
     renderSlideAt(startSlide, '접속');
     scheduleLog('접속');
@@ -603,7 +725,12 @@
 
   function openReport() {
     if (app.classList.contains('hidden')) return;
+    rsTitleLead.textContent = state.deck.reportLead;
     rsSlideNo.textContent = state.slide;
+    rsTitleTail.textContent = state.deck.reportTail;
+    rsText.placeholder = state.deck.portrait
+      ? '예: ' + state.slide + '쪽 3번째 줄 \'할야드\' → \'헬리어드\'로 표기해야 합니다.'
+      : '예: 3번째 줄 \'할야드\' → \'헬리어드\'로 표기해야 합니다.';
     rsText.value = '';
     rsError.textContent = '';
     setType(state.lastType || '');
@@ -622,13 +749,16 @@
     var text = rsText.value.replace(/\s+/g, ' ').trim();
     if (!type) { rsError.textContent = '오류 유형을 하나 선택해 주세요.'; return; }
     if (!text) { rsError.textContent = '어떤 오류인지 짧게라도 적어 주세요.'; return; }
+    // 교재 쪽 제보는 내용 앞에 [교재 v8.1] N쪽 · 을 붙여 오류코멘트 시트에서 구분되게 한다
+    if (state.deck.reportPrefix) text = state.deck.reportPrefix + ' ' + state.slide + state.deck.reportTail + ' · ' + text;
 
     rsSubmit.disabled = true;
     rsSubmit.textContent = '보내는 중…';
     postJSON({
-      action: 'comment', code: state.code, slide: state.slide, type: type, text: text, ts: new Date().toISOString()
+      action: 'comment', code: state.code, slide: state.slide, type: type, text: text, ts: new Date().toISOString(),
+      material: state.deckId, label: (state.deck.reportPrefix ? state.deck.reportPrefix + ' ' + state.slide + state.deck.reportTail : '')
     }).then(function () {
-      state.reported[state.slide] = true;
+      state.reported[stateKey()] = true;
       updateReportedBadge();
       closeReport();
       toast(LIVE ? '제보 완료! 감사합니다.' : '제보 완료! (데모 모드 — 서버로 전송되지 않았습니다)');
@@ -723,11 +853,20 @@
   });
   window.addEventListener('pagehide', flushLogNow);
 
+  // 확대 보기 토글
+  btnZoom.addEventListener('click', function () {
+    state.zoomed = !state.zoomed;
+    app.classList.toggle('zoom-on', state.zoomed);
+    btnZoom.textContent = state.zoomed ? '화면 맞춤' : '확대 보기';
+  });
+
   // ---------- 시작 ----------
   (function init() {
     var params = new URLSearchParams(location.search);
     var qCode = params.get('code');
     var last = '';
+    buildDeckSwitch();
+    applyDeck(deckById(params.get('deck')));
     try { last = localStorage.getItem('ksyc_last_code') || ''; } catch (e) {}
     if (qCode) {
       codeInput.value = normalizeCode(qCode);
