@@ -14,7 +14,7 @@ window.KSYC_CONFIG = {
   // ① Apps Script > 배포 > 웹 앱 주소 (https://script.google.com/macros/s/…/exec)
   API_URL: 'https://script.google.com/macros/s/AKfycbw-YpUBSTGODe_3r_kUCQpt50P_nZy6f2_ZlZ7ZcnG-5ZJTHpovK3uHJdmzvm2MoEZSmA/exec',
 
-  // ② 슬라이드 수 (v12.3 · 137장)
+  // ② 슬라이드 수 (v12.4 · 137장)
   SLIDE_COUNT: 137,
 
   // ③ 이미지 주소 패턴
@@ -24,7 +24,7 @@ window.KSYC_CONFIG = {
   SLIDE_URL_PATTERN: 'slides/slide-{n:3}.webp',
 
   // 표시용 문구
-  VERSION: 'v12.3',
+  VERSION: 'v12.4',
   TITLE: '세일링 입문 (Sailing Lessons for Beginners)',
-  SUBTITLE: 'KSYC 오류 검증용 뷰어 · v12.3 · 137슬라이드 · 검수 전용'
+  SUBTITLE: 'KSYC 오류 검증용 뷰어 · v12.4 · 137슬라이드 · 검수 전용'
 };
