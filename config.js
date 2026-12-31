@@ -1,7 +1,7 @@
 /* ============================================================
  * KSYC 세일링 PPT 오류 검증 뷰어 — 설정 파일 (config.js)
  * ------------------------------------------------------------
- * 검수 자료 두 가지(강의 PPT · 컬러교재)를 한 뷰어에서 전환합니다.
+ * 검수 자료 두 가지(강의 PPT · 세일링 핸드북)를 한 뷰어에서 전환합니다.
  *   1) API_URL            ← Apps Script 웹 앱 배포 주소 (…/exec)
  *   2) DECKS              ← 검수 자료 목록 (표시 이름·쪽수·이미지 경로)
  *   3) SLIDE_COUNT 등     ← 기본 자료(강의 PPT) 하위 호환 값
@@ -39,18 +39,18 @@ window.KSYC_CONFIG = {
     },
     {
       id: 'textbook',
-      tab: '컬러교재 v8.3 (96쪽)',
-      title: '세일링 입문 30강 컬러교재 v8.3',
+      tab: '세일링 핸드북 v8.3 (96쪽)',
+      title: '세일링 핸드북 v8.3',
       version: 'v8.3',
       count: 96,
       portrait: true,
       pattern: 'slides-textbook/{n:3}.webp',
       unit: '쪽',
       pageWord: '쪽',
-      reportLead: '컬러교재 v8.3',
+      reportLead: '세일링 핸드북 v8.3',
       reportTail: '쪽',
-      reportPrefix: '[교재 v8.3]',
-      subtitle: 'KSYC 오류 검증용 뷰어 · 컬러교재 v8.3 · 96쪽 · 검수 전용'
+      reportPrefix: '[핸드북 v8.3]',
+      subtitle: 'KSYC 오류 검증용 뷰어 · 세일링 핸드북 v8.3 · 96쪽 · 검수 전용'
     }
   ]
 };
