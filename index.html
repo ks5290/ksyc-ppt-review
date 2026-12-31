@@ -18,6 +18,7 @@
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{height:100%;}
+  html{overscroll-behavior:none;}
   body{
     margin:0; color:var(--ink); background:
       radial-gradient(1200px 700px at 50% -10%, #10305a 0%, var(--navy-900) 45%, var(--navy-950) 100%);
@@ -25,13 +26,15 @@
     -webkit-font-smoothing:antialiased; overflow-x:hidden;
     -webkit-user-select:none; user-select:none;
   }
+  /* 뷰어가 열려 있는 동안에는 바깥 페이지 스크롤을 잠근다 */
+  body.app-open{overflow:hidden; overscroll-behavior:none;}
   .hidden{display:none !important;}
   button{font-family:inherit; cursor:pointer;}
   input,textarea{font-family:inherit;}
 
-  /* ---------- 워터마크 ---------- */
+  /* ---------- 워터마크 (실제 페이지 상자 안에만 정렬) ---------- */
   .watermark{
-    position:fixed; inset:0; z-index:30; pointer-events:none; user-select:none;
+    position:absolute; inset:0; z-index:6; pointer-events:none; user-select:none;
     opacity:.26; background-repeat:repeat; background-position:0 0;
   }
 
@@ -49,10 +52,11 @@
     font-weight:800; box-shadow:0 4px 16px rgba(210,170,80,.22);
   }
   .btn-gold:hover{background:linear-gradient(180deg,#f4dda0 0%, #dcb866 100%);}
+  .btn-gold.is-reported{background:linear-gradient(180deg,#bfe8cf 0%, #8fd3ab 100%); border-color:#a6dcbd; box-shadow:0 4px 16px rgba(110,200,150,.18);}
   .btn-lg{width:100%; padding:14px 18px; font-size:16px;}
 
   /* ---------- 초대코드 입력 화면 ---------- */
-  .gate{min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:24px 18px;}
+  .gate{min-height:100vh; min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:24px 18px;}
   .gate-card{
     width:100%; max-width:420px; background:rgba(8,22,42,.86); border:1px solid var(--line);
     border-radius:18px; padding:34px 26px 26px; text-align:center;
@@ -78,13 +82,17 @@
   .gate-error{min-height:20px; margin:12px 0 0; font-size:13.5px; color:var(--danger); line-height:1.5;}
   .fine{margin:16px 0 0; font-size:12px; color:var(--muted); line-height:1.6;}
 
-  /* ---------- 뷰어 ---------- */
-  .app{min-height:100dvh; display:flex; flex-direction:column;}
+  /* ---------- 뷰어 셸: 화면 높이에 정확히 맞춘 한 화면 ---------- */
+  .app{
+    height:100vh; height:100dvh; height:var(--app-h, 100dvh);
+    display:flex; flex-direction:column; overflow:hidden;
+  }
   .topbar{
-    display:flex; align-items:center; justify-content:space-between; gap:12px;
-    padding:10px 16px; padding-top:calc(10px + env(safe-area-inset-top));
+    flex:none;
+    display:flex; align-items:center; justify-content:space-between; gap:8px 12px;
+    padding:8px 16px; padding-top:calc(8px + env(safe-area-inset-top));
     border-bottom:1px solid var(--line-2); background:rgba(4,14,27,.72); backdrop-filter:blur(8px);
-    position:sticky; top:0; z-index:20;
+    z-index:20;
   }
   .brand{display:flex; align-items:center; gap:10px; min-width:0;}
   .brand-mark{
@@ -107,24 +115,59 @@
   .status-dot.fail{background:var(--danger);}
   .status-dot.demo{background:#d9b25c;}
 
-  .main{flex:1; display:flex; align-items:center; justify-content:center; padding:14px 12px 6px;}
-  .stage-wrap{width:100%; max-width:1240px; display:flex; flex-direction:column; align-items:center;}
+  .main{
+    flex:1 1 auto; min-height:0; width:100%;
+    display:flex; flex-direction:column; align-items:center;
+    padding:6px 10px 0;
+  }
+  /* 페이지 번호·제보 배지: 이미지 위가 아니라 이미지 바깥 띠에 표시 */
+  .pagebar{
+    flex:none; width:100%; max-width:1240px; height:24px; margin-bottom:4px;
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:0 2px;
+  }
+  .stage-chip{
+    display:inline-flex; align-items:center; font-size:12px; font-weight:700; line-height:1.2;
+    background:rgba(3,11,22,.72); border:1px solid var(--line); color:var(--gold-soft);
+    padding:4px 10px; border-radius:999px; pointer-events:none; letter-spacing:.3px; white-space:nowrap;
+  }
+  .stage-chip.chip-reported{color:#0a1c33; background:var(--gold); border-color:var(--gold);}
+  #counterChip{margin-left:auto;}
+
+  .stage-fit{
+    flex:1 1 auto; min-height:0; width:100%; max-width:1240px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  /* .stage 크기는 JS(fitStage)가 가용 영역에 맞춰 픽셀 단위로 맞춘다 */
   .stage{
-    position:relative; aspect-ratio:16 / 9; background:#020a14; border-radius:12px; overflow:hidden;
-    width:min(100%, calc((100dvh - 250px) * 16 / 9)); max-width:1240px; margin:0 auto;
-    border:1px solid rgba(226,194,117,.18); box-shadow:0 24px 60px rgba(0,0,0,.5); touch-action:pan-y;
+    position:relative; flex:none; width:100%; height:100%;
+    background:#020a14; border-radius:12px; overflow:hidden;
+    border:1px solid rgba(226,194,117,.18); box-shadow:0 24px 60px rgba(0,0,0,.5);
+    touch-action:none; cursor:zoom-in;
   }
-  /* 컬러교재(세로 A4)용 세로 비율 */
-  .stage.portrait{
-    aspect-ratio:210 / 297;
-    width:min(100%, calc((100dvh - 250px) * 210 / 297)); max-width:860px;
+  .stage.is-placeholder{cursor:default;}
+  .stage img{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block;
+    -webkit-user-drag:none; user-drag:none; pointer-events:none; background:#020a14;
   }
-  .app.zoom-on .main{align-items:flex-start;}
-  .app.zoom-on .stage{width:min(100%, 1240px); max-width:1240px;}
-  .app.zoom-on .stage.portrait{width:min(100%, 860px); max-width:860px;}
+  .placeholder{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:16px; overflow:hidden;}
+  .ph-inner{max-width:560px;}
+  .ph-kicker{font-size:11px; letter-spacing:3px; color:var(--gold); opacity:.8;}
+  .ph-num{font-size:clamp(42px,11vw,110px); font-weight:800; line-height:1; color:var(--gold-soft); margin-top:8px; letter-spacing:-1px;}
+  .ph-bar{width:64px; height:3px; background:var(--gold); margin:12px auto 12px; border-radius:2px; opacity:.8;}
+  .ph-title{font-size:clamp(13px,2.4vw,19px); font-weight:700;}
+  .ph-desc{margin:8px auto 0; font-size:clamp(11px,1.7vw,13.5px); color:var(--muted); line-height:1.6;}
+  .loading{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(2,10,20,.55); z-index:4;}
+  .spinner{width:34px; height:34px; border-radius:50%; border:3px solid rgba(226,194,117,.25); border-top-color:var(--gold); animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .hint{
+    flex:none; margin:6px 2px 0; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:4px 8px;
+    text-align:center; font-size:11.5px; color:#6f8299; line-height:1.4;
+  }
   .zoom-btn{
-    margin-left:6px; border:1px solid var(--line-2); background:rgba(255,255,255,.05); color:var(--gold-soft);
-    border-radius:999px; padding:3px 10px; font-size:11px; font-weight:700; cursor:pointer; vertical-align:middle;
+    border:1px solid var(--line-2); background:rgba(255,255,255,.05); color:var(--gold-soft);
+    border-radius:999px; padding:4px 12px; font-size:11.5px; font-weight:700; cursor:pointer; line-height:1.2;
   }
   .zoom-btn:hover{border-color:var(--line); background:rgba(255,255,255,.1);}
   /* 자료 전환기 (강의 PPT ↔ 컬러교재) */
@@ -140,45 +183,60 @@
   .deck-tab.on{background:linear-gradient(180deg,#ecd28c 0%, #d3ae5a 100%); color:#0a1c33; box-shadow:0 2px 10px rgba(210,170,80,.25);}
   .gate-decks{margin:-8px 0 18px; font-size:12.5px; color:var(--muted); line-height:1.6;}
   .gate-decks b{color:var(--gold-soft); font-weight:700;}
-  .stage img{
-    position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block;
-    -webkit-user-drag:none; user-drag:none; pointer-events:none; background:#020a14;
-  }
-  .placeholder{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:20px;}
-  .ph-inner{max-width:560px;}
-  .ph-kicker{font-size:11px; letter-spacing:3px; color:var(--gold); opacity:.8;}
-  .ph-num{font-size:clamp(54px,11vw,110px); font-weight:800; line-height:1; color:var(--gold-soft); margin-top:10px; letter-spacing:-1px;}
-  .ph-bar{width:64px; height:3px; background:var(--gold); margin:14px auto 14px; border-radius:2px; opacity:.8;}
-  .ph-title{font-size:clamp(14px,2.4vw,19px); font-weight:700;}
-  .ph-desc{margin:8px auto 0; font-size:clamp(11.5px,1.7vw,13.5px); color:var(--muted); line-height:1.65;}
-  .loading{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(2,10,20,.55);}
-  .spinner{width:34px; height:34px; border-radius:50%; border:3px solid rgba(226,194,117,.25); border-top-color:var(--gold); animation:spin .8s linear infinite;}
-  @keyframes spin{to{transform:rotate(360deg);}}
-  .stage-chip{
-    position:absolute; top:10px; right:10px; z-index:5; font-size:12.5px; font-weight:700;
-    background:rgba(3,11,22,.72); border:1px solid var(--line); color:var(--gold-soft);
-    padding:5px 10px; border-radius:999px; pointer-events:none; letter-spacing:.3px;
-  }
-  .chip-reported{right:auto; left:10px; color:#0a1c33; background:var(--gold); border-color:var(--gold);}
-  .hint{margin:10px 2px 0; text-align:center; font-size:11.5px; color:#6f8299;}
 
   .controls{
-    width:100%; max-width:1240px; margin:0 auto; padding:10px 12px calc(14px + env(safe-area-inset-bottom));
-    display:flex; flex-direction:column; gap:9px;
+    flex:none; width:100%; max-width:1240px; margin:0 auto;
+    padding:8px 12px calc(12px + env(safe-area-inset-bottom));
+    display:flex; flex-direction:column; gap:8px;
   }
   .nav-row{display:flex; align-items:center; justify-content:space-between; gap:8px;}
-  .nav-row .btn{flex:1; padding:13px 8px; font-size:15px;}
+  .nav-row .btn{flex:1; padding:11px 8px; font-size:15px;}
   .jump{
     flex:none; display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--muted); white-space:nowrap;
   }
   .jump input{
     width:56px; text-align:center; font-size:15px; font-weight:700; color:var(--gold-soft);
-    background:#04101e; border:1px solid rgba(226,194,117,.3); border-radius:8px; padding:8px 4px; outline:none;
+    background:#04101e; border:1px solid rgba(226,194,117,.3); border-radius:8px; padding:7px 4px; outline:none;
     -moz-appearance:textfield; user-select:text; -webkit-user-select:text;
   }
   .jump input::-webkit-outer-spin-button,.jump input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0;}
   .jump input:focus{border-color:var(--gold);}
-  .btn-report{width:100%; padding:14px 16px; font-size:16px; border-radius:12px;}
+  .btn-report{width:100%; padding:12px 16px; font-size:15.5px; border-radius:12px;}
+
+  /* ---------- 확대 보기 (전체 화면 팬/줌 모달) ---------- */
+  .zoom-modal{
+    position:fixed; inset:0; z-index:60; background:#020a14;
+    display:flex; flex-direction:column; overscroll-behavior:contain;
+  }
+  .zoom-bar{
+    flex:none; display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:calc(8px + env(safe-area-inset-top)) 12px 8px;
+    border-bottom:1px solid var(--line-2); background:rgba(4,14,27,.92); backdrop-filter:blur(8px);
+    z-index:3;
+  }
+  .zoom-label{font-size:13px; font-weight:700; color:var(--gold-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .zoom-tools{display:flex; align-items:center; gap:6px; flex:none;}
+  .zbtn{
+    min-width:38px; height:36px; padding:0 10px; border-radius:10px; border:1px solid var(--line-2);
+    background:rgba(255,255,255,.06); color:var(--ink); font-size:18px; font-weight:800; line-height:1;
+    display:inline-flex; align-items:center; justify-content:center;
+    transition:background .15s, border-color .15s;
+  }
+  .zbtn:hover{background:rgba(255,255,255,.12); border-color:var(--line);}
+  .zbtn:disabled{opacity:.35; cursor:default;}
+  .zbtn.zclose{font-size:15px; color:var(--muted);}
+  .zoom-pct{min-width:48px; text-align:center; font-size:12.5px; font-weight:700; color:var(--muted);}
+  .zoom-body{
+    flex:1 1 auto; min-height:0; overflow:auto; position:relative;
+    -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y; overscroll-behavior:contain;
+    background:#020a14;
+  }
+  .zoom-canvas{position:relative; margin:0 auto;}
+  .zoom-canvas img{
+    display:block; width:100%; height:auto; background:#020a14;
+    -webkit-user-drag:none; user-drag:none; pointer-events:none;
+  }
+  .zoom-wm{position:absolute; inset:0; z-index:2; pointer-events:none; opacity:.26; background-repeat:repeat; background-position:0 0;}
 
   /* ---------- 토스트 ---------- */
   .toast{
@@ -197,7 +255,7 @@
     width:100%; max-width:560px; background:var(--sheet-bg); border:1px solid var(--line);
     border-bottom:0; border-radius:18px 18px 0 0; padding:18px 18px calc(20px + env(safe-area-inset-bottom));
     box-shadow:0 -20px 60px rgba(0,0,0,.55); animation:sheetUp .2s ease-out;
-    max-height:88dvh; overflow-y:auto;
+    max-height:88vh; max-height:88dvh; overflow-y:auto;
   }
   @keyframes sheetUp{from{transform:translate(-50%, 24px); opacity:.4;} to{transform:translate(-50%, 0); opacity:1;}}
   .sheet-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
@@ -225,28 +283,58 @@
   .sheet-actions{display:flex; gap:8px;}
   .sheet-actions .btn{flex:1; padding:13px 10px;}
 
-  @media (max-width:980px){
-    .topbar{flex-wrap:wrap;}
+  /* ---------- 반응형 ---------- */
+  @media (max-width:760px){
+    .topbar{
+      flex-wrap:wrap; padding:7px 12px; padding-top:calc(7px + env(safe-area-inset-top)); gap:6px 8px;
+    }
     .deck-switch{order:3; width:100%; justify-content:stretch;}
     .deck-tab{flex:1; text-align:center; padding:8px 6px; font-size:12px;}
+  }
+  @media (max-width:720px){
+    /* 좁은 화면에서는 페이지 번호가 아래 이동 줄에 이미 있으므로 배지 띠를 숨긴다 */
+    .pagebar{display:none;}
+    .main{padding:4px 8px 0;}
   }
   @media (max-width:560px){
     .brand-text{display:none;}
     .pill{font-size:11.5px; padding:5px 9px; max-width:52vw;}
     .brand-mark{padding:4px 6px; font-size:11px;}
     .ph-kicker{display:none;}
-    .ph-num{font-size:clamp(40px,11vw,80px);}
-    .hint{font-size:10.5px;}
+    .ph-num{font-size:clamp(36px,11vw,80px);}
+    .hint{font-size:10.5px; margin-top:5px;}
+    .hint-wide{display:none;}
+    .controls{padding:6px 10px calc(10px + env(safe-area-inset-bottom)); gap:6px;}
+    .nav-row .btn{padding:10px 6px; font-size:14.5px;}
+    .btn-report{padding:11px 12px; font-size:15px;}
   }
-
+  /* 가로로 눕힌 짧은 화면(모바일 가로): 상·하단을 한 줄로 압축해 페이지 영역을 넓힌다 */
+  @media (max-height:520px) and (orientation:landscape){
+    .topbar{padding-top:calc(4px + env(safe-area-inset-top)); padding-bottom:4px; flex-wrap:nowrap;}
+    .deck-tab{padding:5px 10px; font-size:11.5px;}
+    .main{padding:4px 10px 0;}
+    .pagebar{height:20px; margin-bottom:2px;}
+    .hint{margin-top:3px;}
+    .hint-text{display:none;}
+    .controls{
+      flex-direction:row; align-items:center; gap:8px;
+      padding:5px 10px calc(6px + env(safe-area-inset-bottom));
+    }
+    .controls .nav-row{flex:1 1 auto; min-width:0; max-width:none; margin:0;}
+    .nav-row .btn{padding:8px 6px; font-size:13.5px;}
+    .btn-report{flex:none; width:auto; padding:8px 14px; font-size:13.5px; border-radius:10px; white-space:nowrap;}
+    .jump input{padding:5px 4px;}
+  }
   @media (min-width:720px){
     .sheet{bottom:auto; top:50%; transform:translate(-50%, -50%); border-radius:18px; border-bottom:1px solid var(--line); animation:sheetIn .18s ease-out;}
     @keyframes sheetIn{from{transform:translate(-50%, -46%); opacity:.4;} to{transform:translate(-50%, -50%); opacity:1;}}
-    .topbar{padding:12px 22px;}
-    .main{padding:20px 22px 8px;}
-    .controls{padding:12px 22px 22px;}
-    .btn-report{width:auto; align-self:center; padding:13px 44px;}
+    .topbar{padding:10px 22px; padding-top:calc(10px + env(safe-area-inset-top));}
+    .main{padding:10px 22px 0;}
+    .pagebar{margin-bottom:6px;}
+    .controls{padding:10px 22px 20px;}
+    .btn-report{width:auto; align-self:center; padding:12px 44px;}
     .nav-row{max-width:720px; width:100%; margin:0 auto;}
+    .hint{margin-top:8px;}
   }
 </style>
 </head>
@@ -289,15 +377,21 @@
   </header>
 
   <main class="main">
-    <div class="stage-wrap">
+    <div class="pagebar" aria-hidden="true">
+      <div class="stage-chip chip-reported hidden" id="reportedBadge">제보됨 ✓</div>
+      <div class="stage-chip" id="counterChip"><b id="counterNow">1</b> / <span id="counterTotal">1</span><span id="counterUnit"></span></div>
+    </div>
+    <div class="stage-fit" id="stageFit">
       <div id="stage" class="stage" aria-live="polite">
         <img id="slideImg" alt="슬라이드" draggable="false">
         <div id="placeholder" class="placeholder hidden"></div>
         <div id="loading" class="loading hidden"><span class="spinner"></span></div>
-        <div class="stage-chip" id="counterChip"><b id="counterNow">1</b> / <span id="counterTotal">1</span><span id="counterUnit"></span></div>
-        <div class="stage-chip chip-reported hidden" id="reportedBadge">제보됨 ✓</div>
+        <div id="wm" class="watermark" aria-hidden="true"></div>
       </div>
-      <div class="hint">키보드 ← → 이동 · 모바일은 좌우로 밀어 넘기기 · 화면 저장은 허용되지 않습니다 <button id="btnZoom" class="zoom-btn" type="button">확대 보기</button></div>
+    </div>
+    <div class="hint">
+      <span class="hint-text">← → 이동 · 좌우로 밀어 넘기기 · 화면을 누르면 확대<span class="hint-wide"> · 화면 저장은 허용되지 않습니다</span></span>
+      <button id="btnZoom" class="zoom-btn" type="button">확대 보기</button>
     </div>
   </main>
 
@@ -314,7 +408,26 @@
   </footer>
 </div>
 
-<!-- ============ 3) 오류 제보 시트 ============ -->
+<!-- ============ 3) 확대 보기 모달 ============ -->
+<section id="zoomModal" class="zoom-modal hidden" role="dialog" aria-modal="true" aria-label="확대 보기">
+  <div class="zoom-bar">
+    <span class="zoom-label" id="zoomLabel"></span>
+    <div class="zoom-tools">
+      <button id="zoomOut" class="zbtn" type="button" aria-label="축소">−</button>
+      <span class="zoom-pct" id="zoomPct">100%</span>
+      <button id="zoomIn" class="zbtn" type="button" aria-label="확대">+</button>
+      <button id="zoomClose" class="zbtn zclose" type="button" aria-label="확대 보기 닫기">✕</button>
+    </div>
+  </div>
+  <div id="zoomBody" class="zoom-body">
+    <div id="zoomCanvas" class="zoom-canvas">
+      <img id="zoomImg" alt="확대한 슬라이드" draggable="false">
+      <div id="zoomWm" class="zoom-wm" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4) 오류 제보 시트 ============ -->
 <div id="sheetBackdrop" class="backdrop hidden"></div>
 <section id="reportSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="rsTitle">
   <div class="sheet-head">
@@ -345,7 +458,6 @@
   </div>
 </section>
 
-<div id="wm" class="watermark" aria-hidden="true"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <noscript><p style="padding:24px;text-align:center">이 뷰어는 JavaScript가 필요합니다. 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
@@ -387,7 +499,7 @@
   var gate = $('gate'), gateForm = $('gateForm'), gateBtn = $('gateBtn'), gateError = $('gateError'), codeInput = $('codeInput');
   var app = $('app'), deckTitle = $('deckTitle'), deckSub = $('deckSub'), userName = $('userName'), userCode = $('userCode');
   var demoBadge = $('demoBadge'), statusDot = $('statusDot');
-  var stage = $('stage'), slideImg = $('slideImg'), placeholder = $('placeholder'), loading = $('loading');
+  var stageFit = $('stageFit'), stage = $('stage'), slideImg = $('slideImg'), placeholder = $('placeholder'), loading = $('loading');
   var counterNow = $('counterNow'), counterTotal = $('counterTotal'), pageInput = $('pageInput'), pageTotal = $('pageTotal');
   var counterUnit = $('counterUnit'), jumpLabel = $('jumpLabel'), deckSwitch = $('deckSwitch'), btnZoom = $('btnZoom');
   var reportedBadge = $('reportedBadge');
@@ -395,6 +507,8 @@
   var wm = $('wm'), toastEl = $('toast');
   var backdrop = $('sheetBackdrop'), reportSheet = $('reportSheet'), rsSlideNo = $('rsSlideNo'), rsTitleLead = $('rsTitleLead'), rsTitleTail = $('rsTitleTail'), rsTypes = $('rsTypes');
   var rsText = $('rsText'), rsError = $('rsError'), rsSubmit = $('rsSubmit'), rsCancel = $('rsCancel'), rsClose = $('rsClose');
+  var zoomModal = $('zoomModal'), zoomBody = $('zoomBody'), zoomCanvas = $('zoomCanvas'), zoomImg = $('zoomImg'), zoomWm = $('zoomWm');
+  var zoomLabel = $('zoomLabel'), zoomPct = $('zoomPct'), zoomIn = $('zoomIn'), zoomOut = $('zoomOut'), zoomClose = $('zoomClose');
 
   // ---------- 상태 ----------
   var state = {
@@ -402,8 +516,10 @@
     deckId: DECKS[0].id, deck: DECKS[0],
     slide: 1, slideCount: DECKS[0].count,
     reported: {}, completed: {}, selectedType: '', lastType: '',
-    logTimer: null, logEvent: '이동', completeTimer: null, zoomed: false
+    logTimer: null, logEvent: '이동', completeTimer: null,
+    zoomOpen: false, zoomLevel: 1
   };
+  var ZOOM_MIN = 1, ZOOM_MAX = 5, ZOOM_STEPS = [1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5];
 
   // ---------- 유틸 ----------
   function pad0(n, w) { var s = String(n); while (s.length < w) s = '0' + s; return s; }
@@ -508,6 +624,47 @@
     }, 3000);
   }
 
+  // ---------- 화면 맞춤 계산 (가용 영역에 페이지 상자 정확히 맞추기) ----------
+  function deckAspect() {
+    if (slideImg && !slideImg.classList.contains('hidden') && slideImg.naturalWidth > 0 && slideImg.naturalHeight > 0) {
+      return slideImg.naturalWidth / slideImg.naturalHeight;
+    }
+    return state.deck.portrait ? 210 / 297 : 16 / 9;
+  }
+
+  function fitStage() {
+    if (app.classList.contains('hidden')) return;
+    var availW = stageFit.clientWidth, availH = stageFit.clientHeight;
+    if (availW < 2 || availH < 2) return;
+    var ar = deckAspect();
+    var w = availW, h = w / ar;
+    if (h > availH) { h = availH; w = h * ar; }
+    w = Math.max(1, Math.floor(w)); h = Math.max(1, Math.floor(h));
+    stage.style.width = w + 'px';
+    stage.style.height = h + 'px';
+    syncWatermarkSize();
+  }
+
+  function syncWatermarkSize() {
+    var w = stage.clientWidth || 0;
+    var tw = w ? Math.max(300, Math.min(560, Math.round(w * 0.95))) : 560;
+    var th = Math.round(tw * 300 / 560);
+    wm.style.backgroundSize = tw + 'px ' + th + 'px';
+  }
+
+  function setAppHeight() {
+    var ae = document.activeElement;
+    if (ae === rsText) return; // 제보 입력 중 키보드가 올라온 동안은 높이 유지
+    var h = window.innerHeight || document.documentElement.clientHeight;
+    if (window.visualViewport && window.visualViewport.height) h = window.visualViewport.height;
+    if (h > 0) document.documentElement.style.setProperty('--app-h', Math.round(h) + 'px');
+    fitStage();
+    if (state.zoomOpen) {
+      var zw = zoomBody.clientWidth || 1;
+      zoomCanvas.style.width = Math.max(1, Math.round(zw * state.zoomLevel)) + 'px';
+    }
+  }
+
   // ---------- 슬라이드 표시 ----------
   function pageTitle(n) {
     return state.deck.pageWord === '쪽'
@@ -528,11 +685,20 @@
         '</p>' +
       '</div>';
     placeholder.classList.remove('hidden');
+    stage.classList.add('is-placeholder');
+  }
+
+  function updateReportLabel() {
+    var word = state.deck.pageWord === '쪽' ? '쪽' : '슬라이드';
+    var rep = !!state.reported[stateKey()];
+    btnReport.classList.toggle('is-reported', rep);
+    btnReport.textContent = rep ? ('✓ 이 ' + word + ' 제보됨 — 다시 제보') : ('⚠ 이 ' + word + ' 오류 제보');
   }
 
   function updateReportedBadge() {
     if (state.reported[stateKey()]) reportedBadge.classList.remove('hidden');
     else reportedBadge.classList.add('hidden');
+    updateReportLabel();
   }
 
   function renderSlideAt(n, event) {
@@ -542,6 +708,7 @@
     btnPrev.disabled = n <= 1;
     btnNext.disabled = n >= state.slideCount;
     updateReportedBadge();
+    if (state.zoomOpen) closeZoom();
 
     // 이웃 슬라이드 미리 받기
     [n - 1, n + 1].forEach(function (k) {
@@ -550,18 +717,23 @@
 
     placeholder.classList.add('hidden');
     placeholder.innerHTML = '';
+    stage.classList.remove('is-placeholder');
     loading.classList.remove('hidden');
     slideImg.classList.remove('hidden');
     slideImg.onload = function () {
       loading.classList.add('hidden');
       placeholder.classList.add('hidden');
+      stage.classList.remove('is-placeholder');
+      fitStage();
     };
     slideImg.onerror = function () {
       loading.classList.add('hidden');
       slideImg.classList.add('hidden');
       showPlaceholder(n);
+      fitStage();
     };
     slideImg.src = slideSrc(n);
+    fitStage();
   }
 
   function goTo(n, event) {
@@ -601,13 +773,13 @@
     pageInput.max = deck.count;
     counterUnit.textContent = deck.pageWord === '쪽' ? '쪽' : '';
     jumpLabel.textContent = deck.pageWord;
-    btnReport.textContent = deck.pageWord === '쪽' ? '⚠ 이 쪽 오류 제보' : '⚠ 이 슬라이드 오류 제보';
     stage.classList.toggle('portrait', !!deck.portrait);
     var tabs = deckSwitch.querySelectorAll('.deck-tab');
     for (var i = 0; i < tabs.length; i++) {
       tabs[i].classList.toggle('on', tabs[i].getAttribute('data-deck') === deck.id);
       tabs[i].setAttribute('aria-pressed', tabs[i].getAttribute('data-deck') === deck.id ? 'true' : 'false');
     }
+    updateReportLabel();
   }
 
   function updateDeckUrl() {
@@ -640,8 +812,96 @@
       '<text x="280" y="150" text-anchor="middle" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif" ' +
       'font-size="19" font-weight="700" fill="#e2c275" fill-opacity="0.9" ' +
       'transform="rotate(-24 280 150)">' + escapeXml(text) + '</text></svg>';
-    wm.style.backgroundImage = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
-    wm.style.backgroundSize = '560px 300px';
+    var url = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
+    wm.style.backgroundImage = url;
+    zoomWm.style.backgroundImage = url;
+    zoomWm.style.backgroundSize = '560px 300px';
+    syncWatermarkSize();
+  }
+
+  // ---------- 확대 보기 모달 (fit-width 시작 · 세로/가로 스크롤 · +/− · 핀치 · 더블탭) ----------
+  function updateZoomUi() {
+    zoomPct.textContent = Math.round(state.zoomLevel * 100) + '%';
+    zoomOut.disabled = state.zoomLevel <= ZOOM_MIN + 0.001;
+    zoomIn.disabled = state.zoomLevel >= ZOOM_MAX - 0.001;
+  }
+
+  function setZoom(level, focal) {
+    if (!state.zoomOpen) return;
+    level = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, level));
+    var oldW = zoomCanvas.offsetWidth || zoomBody.clientWidth || 1;
+    var baseW = zoomBody.clientWidth || oldW;
+    var newW = Math.max(1, Math.round(baseW * level));
+    var ratio = newW / oldW;
+    var rect = zoomBody.getBoundingClientRect();
+    var fx = focal ? (focal.x - rect.left) : (zoomBody.clientWidth / 2);
+    var fy = focal ? (focal.y - rect.top) : (zoomBody.clientHeight / 2);
+    var px = (zoomBody.scrollLeft + fx) * ratio;
+    var py = (zoomBody.scrollTop + fy) * ratio;
+    state.zoomLevel = level;
+    zoomCanvas.style.width = newW + 'px';
+    zoomBody.scrollLeft = Math.max(0, px - fx);
+    zoomBody.scrollTop = Math.max(0, py - fy);
+    updateZoomUi();
+  }
+
+  function stepZoom(dir) {
+    var lv = state.zoomLevel, i, next = lv;
+    if (dir > 0) {
+      for (i = 0; i < ZOOM_STEPS.length; i++) if (ZOOM_STEPS[i] > lv + 0.01) { next = ZOOM_STEPS[i]; break; }
+      if (next === lv) next = ZOOM_MAX;
+    } else {
+      next = ZOOM_MIN;
+      for (i = ZOOM_STEPS.length - 1; i >= 0; i--) if (ZOOM_STEPS[i] < lv - 0.01) { next = ZOOM_STEPS[i]; break; }
+    }
+    setZoom(next, null);
+  }
+
+  // 모달 첫 배율: 넓은 화면(데스크톱·가로)은 화면 폭 맞춤(100%, 이미 세로 스크롤 가능).
+  // 좁은 세로 화면에서는 100%가 기본 화면과 거의 같으므로, 글씨가 커지도록 최소 2배에서 시작한다.
+  function initialZoomLevel() {
+    var baseW = zoomBody.clientWidth || 1, bodyH = zoomBody.clientHeight || 1;
+    var ar = deckAspect();
+    var h1 = baseW / ar; // 100%일 때 페이지 높이
+    if (h1 >= bodyH * 0.98) return 1;
+    var need = bodyH / h1;
+    if (need <= 1.05) return 1;
+    var lv = ZOOM_MAX;
+    for (var i = 0; i < ZOOM_STEPS.length; i++) {
+      if (ZOOM_STEPS[i] >= need * 0.95) { lv = Math.max(2, ZOOM_STEPS[i]); break; }
+    }
+    return Math.min(3, lv);
+  }
+
+  function openZoom() {
+    if (app.classList.contains('hidden')) return;
+    if (slideImg.classList.contains('hidden') || !slideImg.src) return;
+    state.zoomOpen = true;
+    state.zoomLevel = 1;
+    zoomLabel.textContent = (state.deck.version ? state.deck.version + ' · ' : '') +
+      state.slide + ' / ' + state.slideCount + (state.deck.pageWord === '쪽' ? '쪽' : '');
+    zoomImg.src = slideImg.currentSrc || slideImg.src;
+    zoomCanvas.style.width = '';
+    zoomModal.classList.remove('hidden');
+    zoomBody.scrollTop = 0;
+    zoomBody.scrollLeft = 0;
+    // 레이아웃이 잡힌 뒤 첫 배율로 맞추고, 페이지 맨 위부터 보여 준다
+    requestAnimationFrame(function () {
+      if (!state.zoomOpen) return;
+      var lv = initialZoomLevel();
+      var baseW = zoomBody.clientWidth || 1;
+      state.zoomLevel = lv;
+      zoomCanvas.style.width = Math.max(1, Math.round(baseW * lv)) + 'px';
+      zoomBody.scrollTop = 0;
+      zoomBody.scrollLeft = 0;
+      updateZoomUi();
+    });
+  }
+
+  function closeZoom() {
+    if (!state.zoomOpen) return;
+    state.zoomOpen = false;
+    zoomModal.classList.add('hidden');
   }
 
   // ---------- 입장 ----------
@@ -700,11 +960,14 @@
 
     gate.classList.add('hidden');
     app.classList.remove('hidden');
+    document.body.classList.add('app-open');
     buildWatermark();
+    setAppHeight();
 
     var qSlide = parseInt(params.get('slide'), 10);
     var startSlide = (qSlide >= 1 && qSlide <= state.slideCount) ? qSlide : 1;
     renderSlideAt(startSlide, '접속');
+    fitStage();
     scheduleLog('접속');
     if (startSlide === state.slideCount) armCompletion();
     window.scrollTo(0, 0);
@@ -725,6 +988,7 @@
 
   function openReport() {
     if (app.classList.contains('hidden')) return;
+    if (state.zoomOpen) closeZoom();
     rsTitleLead.textContent = state.deck.reportLead;
     rsSlideNo.textContent = state.slide;
     rsTitleTail.textContent = state.deck.reportTail;
@@ -794,8 +1058,15 @@
     if (b) setType(b.getAttribute('data-type'));
   });
 
-  // 모바일 스와이프
+  // 확대 보기 열기: 버튼 또는 페이지(이미지) 탭
+  btnZoom.addEventListener('click', openZoom);
+  zoomClose.addEventListener('click', closeZoom);
+  zoomIn.addEventListener('click', function () { stepZoom(1); });
+  zoomOut.addEventListener('click', function () { stepZoom(-1); });
+
+  // 모바일 스와이프 + 탭으로 확대
   var touch = null;
+  var lastSwipeAt = 0;
   stage.addEventListener('touchstart', function (e) {
     if (e.touches.length !== 1) { touch = null; return; }
     touch = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
@@ -806,10 +1077,62 @@
     var dy = e.changedTouches[0].clientY - touch.y;
     var dt = Date.now() - touch.t;
     touch = null;
+    if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && dt < 400) {
+      // 탭 → 확대 보기
+      lastSwipeAt = Date.now();
+      openZoom();
+      return;
+    }
     if (dt > 800) return;
     if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+    lastSwipeAt = Date.now();
     if (dx < 0) goTo(state.slide + 1); else goTo(state.slide - 1);
   }, { passive: true });
+  stage.addEventListener('click', function () {
+    if (Date.now() - lastSwipeAt < 600) return; // 스와이프·탭 직후의 합성 클릭은 무시
+    openZoom();
+  });
+
+  // 확대 모달 안에서의 핀치 줌 (두 손가락)
+  var pinch = null;
+  function touchDist(a, b) {
+    var dx = a.clientX - b.clientX, dy = a.clientY - b.clientY;
+    return Math.sqrt(dx * dx + dy * dy) || 1;
+  }
+  zoomBody.addEventListener('touchstart', function (e) {
+    if (e.touches.length === 2) {
+      pinch = { d: touchDist(e.touches[0], e.touches[1]), level: state.zoomLevel,
+                x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 };
+    }
+  }, { passive: true });
+  zoomBody.addEventListener('touchmove', function (e) {
+    if (!pinch || e.touches.length !== 2) return;
+    if (e.cancelable) e.preventDefault();
+    var d = touchDist(e.touches[0], e.touches[1]);
+    setZoom(pinch.level * (d / pinch.d), { x: pinch.x, y: pinch.y });
+  }, { passive: false });
+  zoomBody.addEventListener('touchend', function (e) {
+    if (e.touches.length < 2) pinch = null;
+  }, { passive: true });
+  zoomBody.addEventListener('touchcancel', function () { pinch = null; }, { passive: true });
+
+  // 확대 모달 더블탭: 1x ↔ 2x
+  var lastTap = { t: 0, x: 0, y: 0 };
+  zoomBody.addEventListener('touchend', function (e) {
+    if (pinch || e.touches.length || !e.changedTouches.length) return;
+    var t = e.changedTouches[0], now = Date.now();
+    if (now - lastTap.t < 320 && Math.abs(t.clientX - lastTap.x) < 30 && Math.abs(t.clientY - lastTap.y) < 30) {
+      lastTap.t = 0;
+      if (state.zoomLevel > 1.05) setZoom(1, null);
+      else setZoom(2, { x: t.clientX, y: t.clientY });
+    } else {
+      lastTap = { t: now, x: t.clientX, y: t.clientY };
+    }
+  }, { passive: true });
+  zoomBody.addEventListener('dblclick', function (e) {
+    if (state.zoomLevel > 1.05) setZoom(1, null);
+    else setZoom(2, { x: e.clientX, y: e.clientY });
+  });
 
   // 키보드
   document.addEventListener('keydown', function (e) {
@@ -829,8 +1152,15 @@
       return;
     }
     if (k === 'Escape') {
+      if (state.zoomOpen) { closeZoom(); return; }
       if (!reportSheet.classList.contains('hidden')) closeReport();
       return;
+    }
+    if (state.zoomOpen) {
+      if (k === '+' || k === '=') { e.preventDefault(); stepZoom(1); }
+      else if (k === '-' || k === '_') { e.preventDefault(); stepZoom(-1); }
+      else if (k === '0') { e.preventDefault(); setZoom(1, null); }
+      return; // 확대 중에는 페이지 넘김 금지
     }
     if (app.classList.contains('hidden')) return;
     if (typing) return;
@@ -853,12 +1183,14 @@
   });
   window.addEventListener('pagehide', flushLogNow);
 
-  // 확대 보기 토글
-  btnZoom.addEventListener('click', function () {
-    state.zoomed = !state.zoomed;
-    app.classList.toggle('zoom-on', state.zoomed);
-    btnZoom.textContent = state.zoomed ? '화면 맞춤' : '확대 보기';
-  });
+  // 창 크기·회전 변화
+  window.addEventListener('resize', setAppHeight);
+  window.addEventListener('orientationchange', function () { setTimeout(setAppHeight, 160); setTimeout(setAppHeight, 450); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', setAppHeight);
+  if (window.ResizeObserver) {
+    try { new ResizeObserver(function () { fitStage(); }).observe(stageFit); } catch (e) {}
+  }
+  window.addEventListener('load', function () { setAppHeight(); fitStage(); });
 
   // ---------- 시작 ----------
   (function init() {
@@ -867,6 +1199,7 @@
     var last = '';
     buildDeckSwitch();
     applyDeck(deckById(params.get('deck')));
+    setAppHeight();
     try { last = localStorage.getItem('ksyc_last_code') || ''; } catch (e) {}
     if (qCode) {
       codeInput.value = normalizeCode(qCode);
