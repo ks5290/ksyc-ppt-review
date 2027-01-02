@@ -347,7 +347,7 @@
     <div class="kicker">KOREA SAILING YACHT CLUB</div>
     <h1>세일링 교재 오류 검증</h1>
     <p class="lead">개인 전용 검수 뷰어입니다.<br>이메일로 받으신 <b>초대코드</b>를 입력해 주세요.</p>
-    <p class="gate-decks"><b>강의 PPT v12.5</b>(137장) · <b>세일링 핸드북 v8.3</b>(96쪽)<br>한 뷰어에서 전환해 검수할 수 있습니다.</p>
+    <p class="gate-decks"><b>강의 PPT v12.7</b>(137장) · <b>세일링 핸드북 v8.5</b>(96쪽)<br>한 뷰어에서 전환해 검수할 수 있습니다.</p>
     <form id="gateForm" autocomplete="off">
       <input id="codeInput" class="code-input" type="text" maxlength="9" placeholder="KSYC-XXXX"
              aria-label="초대코드" spellcheck="false" autocapitalize="characters" autocomplete="off">
@@ -1014,7 +1014,7 @@
     var text = rsText.value.replace(/\s+/g, ' ').trim();
     if (!type) { rsError.textContent = '오류 유형을 하나 선택해 주세요.'; return; }
     if (!text) { rsError.textContent = '어떤 오류인지 짧게라도 적어 주세요.'; return; }
-    // 세일링 핸드북 쪽 제보는 내용 앞에 [핸드북 v8.3] N쪽 · 을 붙여 오류코멘트 시트에서 구분되게 한다
+    // 세일링 핸드북 쪽 제보는 내용 앞에 [핸드북 v8.5] N쪽 · 을 붙여 오류코멘트 시트에서 구분되게 한다
     if (state.deck.reportPrefix) text = state.deck.reportPrefix + ' ' + state.slide + state.deck.reportTail + ' · ' + text;
 
     rsSubmit.disabled = true;
