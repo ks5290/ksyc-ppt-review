@@ -14,20 +14,20 @@ window.KSYC_CONFIG = {
   // ① Apps Script > 배포 > 웹 앱 주소 (https://script.google.com/macros/s/…/exec)
   API_URL: 'https://script.google.com/macros/s/AKfycbw-YpUBSTGODe_3r_kUCQpt50P_nZy6f2_ZlZ7ZcnG-5ZJTHpovK3uHJdmzvm2MoEZSmA/exec',
 
-  // ② 기본 자료(강의 PPT v12.7 · 137장) — 하위 호환용
+  // ② 기본 자료(강의 PPT v12.8 · 137장) — 하위 호환용
   SLIDE_COUNT: 137,
   SLIDE_URL_PATTERN: 'slides/slide-{n:3}.webp',
-  VERSION: 'v12.7',
+  VERSION: 'v12.8',
   TITLE: '세일링 입문 (Sailing Lessons for Beginners)',
-  SUBTITLE: 'KSYC 오류 검증용 뷰어 · v12.7 · 137슬라이드 · 검수 전용',
+  SUBTITLE: 'KSYC 오류 검증용 뷰어 · v12.8 · 137슬라이드 · 검수 전용',
 
   // ③ 검수 자료 전환기 (탭 순서대로 표시)
   DECKS: [
     {
       id: 'ppt',
-      tab: '강의 PPT v12.7 (137장)',
+      tab: '강의 PPT v12.8 (137장)',
       title: '세일링 입문 (Sailing Lessons for Beginners)',
-      version: 'v12.7',
+      version: 'v12.8',
       count: 137,
       pattern: 'slides/slide-{n:3}.webp',
       unit: '장',
@@ -35,7 +35,7 @@ window.KSYC_CONFIG = {
       reportLead: '슬라이드',
       reportTail: '',
       reportPrefix: '',
-      subtitle: 'KSYC 오류 검증용 뷰어 · 강의 PPT v12.7 · 137슬라이드 · 검수 전용'
+      subtitle: 'KSYC 오류 검증용 뷰어 · 강의 PPT v12.8 · 137슬라이드 · 검수 전용'
     },
     {
       id: 'textbook',
